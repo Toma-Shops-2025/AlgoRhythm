@@ -11,6 +11,7 @@ import { useEffect, type ReactNode } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { CookieBanner } from "@/components/CookieBanner";
+import { toast } from "sonner";
 
 import appCss from "../styles.css?url";
 
@@ -123,13 +124,37 @@ function RootComponent() {
   );
 }
 
+const OAUTH_QUERY_KEYS = ["code", "state", "error", "error_description", "error_code"] as const;
+
+function stripOAuthParams() {
+  const url = new URL(window.location.href);
+  let changed = false;
+  for (const key of OAUTH_QUERY_KEYS) {
+    if (url.searchParams.has(key)) {
+      url.searchParams.delete(key);
+      changed = true;
+    }
+  }
+  if (!changed) return;
+  const search = url.searchParams.toString();
+  window.history.replaceState({}, "", url.pathname + (search ? `?${search}` : "") + url.hash);
+}
+
 function AuthListener() {
   const router = useRouter();
   const qc = useQueryClient();
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const oauthError = params.get("error_description") || params.get("error_code");
+    if (oauthError) {
+      toast.error(oauthError);
+      stripOAuthParams();
+    }
+
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange(() => {
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_IN" && session) stripOAuthParams();
       router.invalidate();
       qc.invalidateQueries();
     });

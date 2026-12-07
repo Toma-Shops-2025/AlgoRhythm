@@ -86,6 +86,7 @@ function UploadPage() {
   const [aiDisclosed, setAiDisclosed] = useState(false);
   const [sizeHelpOpen, setSizeHelpOpen] = useState(false);
   const [sizeHelpMb, setSizeHelpMb] = useState<string | null>(null);
+  const [typing, setTyping] = useState(false);
 
   const coverPreview = useMemo(() => (cover ? URL.createObjectURL(cover) : null), [cover]);
   const mediaPreview = useMemo(() => (media ? URL.createObjectURL(media) : null), [media]);
@@ -363,7 +364,25 @@ function UploadPage() {
         <h1 className="text-2xl tracking-tight text-gradient-gold">New post</h1>
         <p className="mt-1 text-xs uppercase tracking-[0.2em] text-muted-foreground">Audio or video. AI-made.</p>
 
-        <form onSubmit={submit} className="mt-6 space-y-4">
+        <form
+          onSubmit={submit}
+          className="mt-6 space-y-4"
+          onFocus={(event) => {
+            if (!isComposerField(event.target)) return;
+            event.currentTarget.querySelectorAll("video, audio").forEach((node) => {
+              if (!(node instanceof HTMLMediaElement)) return;
+              node.pause();
+              node.removeAttribute("controls");
+              node.style.display = "none";
+            });
+            setTyping(true);
+          }}
+          onBlur={(event) => {
+            const next = event.relatedTarget;
+            if (isComposerField(next) && event.currentTarget.contains(next as Node)) return;
+            setTyping(false);
+          }}
+        >
           {!isPro && (
             <Link
               to="/pricing"
@@ -386,29 +405,8 @@ function UploadPage() {
             file={media}
             onChange={onMediaPicked}
           />
-          {mediaPreview && type === "video" && (
-            <div className="overflow-hidden rounded-md border border-gold/20 bg-black">
-              <video
-                src={mediaPreview}
-                className="mx-auto max-h-56 w-full object-contain"
-                muted
-                playsInline
-                controls
-                preload="metadata"
-              />
-            </div>
-          )}
-          {mediaPreview && type === "audio" && (
-            <div className="rounded-md border border-gold/20 bg-card/40 p-3">
-              <div className="mb-2 flex items-center gap-2 text-xs text-muted-foreground">
-                <Music className="h-3.5 w-3.5 text-gold" />
-                <span className="truncate">{media?.name}</span>
-              </div>
-              <audio src={mediaPreview} controls preload="metadata" className="w-full" />
-              <p className="mt-2 text-[11px] text-muted-foreground">
-                Preview your track before adding captions.
-              </p>
-            </div>
+          {mediaPreview && type && (
+            <MediaPreview kind={type} src={mediaPreview} name={media?.name} paused={typing} />
           )}
           <p className="text-[11px] leading-relaxed text-muted-foreground">
             Music videos must be under <span className="text-foreground">25MB</span>. Larger files will fail —
@@ -501,7 +499,7 @@ function UploadPage() {
 
           <Field label="Title">
             <input required maxLength={140} value={title} onChange={(e) => setTitle(e.target.value)}
-              className="w-full rounded-md border border-border bg-card px-3 py-2.5 text-sm outline-none focus:border-gold/50" />
+              className="w-full scroll-mb-28 rounded-md border border-border bg-card px-3 py-2.5 text-sm outline-none focus:border-gold/50" />
           </Field>
 
           <div className="rounded-md border border-gold/20 bg-card/30 p-3 space-y-2">
@@ -511,7 +509,7 @@ function UploadPage() {
                 onChange={(e) => setIdea(e.target.value)}
                 maxLength={500}
                 placeholder="e.g. dreamy late-night drive synthwave"
-                className="w-full rounded-md border border-border bg-card px-3 py-2.5 text-sm outline-none focus:border-gold/50"
+                className="w-full scroll-mb-28 rounded-md border border-border bg-card px-3 py-2.5 text-sm outline-none focus:border-gold/50"
               />
             </Field>
             <button
@@ -530,20 +528,20 @@ function UploadPage() {
 
           <Field label="Caption">
             <textarea rows={3} maxLength={2000} value={caption} onChange={(e) => setCaption(e.target.value)}
-              className="w-full rounded-md border border-border bg-card px-3 py-2.5 text-sm outline-none focus:border-gold/50" />
+              className="w-full scroll-mb-28 rounded-md border border-border bg-card px-3 py-2.5 text-sm outline-none focus:border-gold/50" />
           </Field>
           <Field label="Hashtags">
             <input value={hashtags} onChange={(e) => setHashtags(e.target.value)}
               placeholder="#aimusic #synthwave #suno"
-              className="w-full rounded-md border border-border bg-card px-3 py-2.5 text-sm outline-none focus:border-gold/50" />
+              className="w-full scroll-mb-28 rounded-md border border-border bg-card px-3 py-2.5 text-sm outline-none focus:border-gold/50" />
           </Field>
           <Field label="Genre / Tags (comma separated)">
             <input value={tags} onChange={(e) => setTags(e.target.value)} placeholder="synthwave, drill, lofi"
-              className="w-full rounded-md border border-border bg-card px-3 py-2.5 text-sm outline-none focus:border-gold/50" />
+              className="w-full scroll-mb-28 rounded-md border border-border bg-card px-3 py-2.5 text-sm outline-none focus:border-gold/50" />
           </Field>
           <Field label="AI tools used">
             <input value={aiTools} onChange={(e) => setAiTools(e.target.value)} placeholder="Suno, Udio, Runway, Sora"
-              className="w-full rounded-md border border-border bg-card px-3 py-2.5 text-sm outline-none focus:border-gold/50" />
+              className="w-full scroll-mb-28 rounded-md border border-border bg-card px-3 py-2.5 text-sm outline-none focus:border-gold/50" />
           </Field>
 
           <div className="space-y-2 rounded-md border border-gold/20 bg-card/30 p-3">
@@ -581,6 +579,56 @@ function UploadPage() {
         </form>
       </div>
     </AppShell>
+  );
+}
+
+function isComposerField(target: EventTarget | null) {
+  if (target instanceof HTMLTextAreaElement) return true;
+  if (!(target instanceof HTMLInputElement)) return false;
+  return target.type !== "checkbox" && target.type !== "file";
+}
+
+function MediaPreview({
+  kind,
+  src,
+  name,
+  paused,
+}: {
+  kind: "audio" | "video";
+  src: string;
+  name?: string;
+  paused: boolean;
+}) {
+  if (paused) {
+    return (
+      <p className="rounded-md border border-gold/20 bg-card/40 px-3 py-2 text-[11px] text-muted-foreground">
+        Preview paused while you type, so the player doesn't cover the form.
+      </p>
+    );
+  }
+
+  if (kind === "video") {
+    return (
+      <div className="overflow-hidden rounded-md border border-gold/20 bg-black">
+        <video
+          src={src}
+          className="mx-auto max-h-56 w-full bg-black object-contain"
+          playsInline
+          controls
+          preload="metadata"
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div className="rounded-md border border-gold/20 bg-card/40 p-3">
+      <div className="mb-2 flex items-center gap-2 text-xs text-muted-foreground">
+        <Music className="h-3.5 w-3.5 text-gold" />
+        <span className="truncate">{name}</span>
+      </div>
+      <audio src={src} controls preload="metadata" className="w-full" />
+    </div>
   );
 }
 

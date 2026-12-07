@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Plus, User, Search, Home } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/lib/auth";
@@ -11,11 +12,64 @@ type NavItem = {
   authed?: boolean;
 };
 
+function isTextEntry(target: EventTarget | null) {
+  if (target instanceof HTMLTextAreaElement) return true;
+  if (!(target instanceof HTMLInputElement)) return false;
+  return ![
+    "checkbox",
+    "radio",
+    "file",
+    "range",
+    "button",
+    "submit",
+    "reset",
+    "hidden",
+  ].includes(target.type);
+}
+
 export function AppShell({ children }: { children: React.ReactNode }) {
+  const [textFocused, setTextFocused] = useState(false);
+  const [keyboardOpen, setKeyboardOpen] = useState(false);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const viewport = window.visualViewport;
+    const syncKeyboard = () => {
+      if (!viewport) return;
+      const overlap = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop);
+      root.style.setProperty("--keyboard-overlap", `${Math.round(overlap)}px`);
+      const next = overlap > 80;
+      setKeyboardOpen((open) => (open === next ? open : next));
+    };
+    const onFocusIn = (event: FocusEvent) => {
+      if (!isTextEntry(event.target)) return;
+      setTextFocused(true);
+      const field = event.target as HTMLElement;
+      requestAnimationFrame(() => field.scrollIntoView({ block: "center" }));
+    };
+    const onFocusOut = () => {
+      requestAnimationFrame(() => {
+        if (!isTextEntry(document.activeElement)) setTextFocused(false);
+      });
+    };
+    syncKeyboard();
+    viewport?.addEventListener("resize", syncKeyboard);
+    viewport?.addEventListener("scroll", syncKeyboard);
+    document.addEventListener("focusin", onFocusIn);
+    document.addEventListener("focusout", onFocusOut);
+    return () => {
+      viewport?.removeEventListener("resize", syncKeyboard);
+      viewport?.removeEventListener("scroll", syncKeyboard);
+      document.removeEventListener("focusin", onFocusIn);
+      document.removeEventListener("focusout", onFocusOut);
+      root.style.removeProperty("--keyboard-overlap");
+    };
+  }, []);
+
   return (
     <div className="relative min-h-dvh text-foreground">
-      <main className="relative z-10 pb-20">{children}</main>
-      <BottomNav />
+      <main className="relative z-10 pb-[calc(5rem+var(--keyboard-overlap,0px))]">{children}</main>
+      <BottomNav hidden={textFocused || keyboardOpen} />
     </div>
   );
 }
@@ -36,7 +90,7 @@ function Footer() {
   );
 }
 
-function BottomNav() {
+function BottomNav({ hidden }: { hidden: boolean }) {
   const pathname = typeof window !== "undefined" ? window.location.pathname : "/";
   const { user } = useAuth();
   const { preferences } = useFeedPreferences();
@@ -57,7 +111,13 @@ function BottomNav() {
   ];
 
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border/60 bg-background/85 backdrop-blur-xl">
+    <nav
+      aria-hidden={hidden}
+      className={cn(
+        "fixed inset-x-0 bottom-0 z-40 border-t border-border/60 bg-background/85 backdrop-blur-xl",
+        hidden && "invisible",
+      )}
+    >
       <ul className="mx-auto grid max-w-md grid-cols-4 px-2 pb-[var(--safe-area-inset-bottom)]">
         {items.map(({ to, label, icon: Icon, primary, authed }) => {
           const target = authed && !user ? "/login" : to;

@@ -1,7 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable";
 import { Wordmark } from "@/components/Logo";
 import { toast } from "sonner";
 
@@ -78,11 +77,13 @@ function SignupPage() {
   };
 
   const onGoogle = async () => {
-    const res = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: window.location.origin + "/",
+    setLoading(true);
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: `${window.location.origin}/` },
     });
-    if (res?.error) toast.error(res.error.message ?? "Google sign-in failed");
-    else if (!res?.redirected) navigate({ to: "/" });
+    setLoading(false);
+    if (error) toast.error(error.message ?? "Google sign-in failed");
   };
 
   return (
@@ -94,7 +95,11 @@ function SignupPage() {
           Start posting AI tracks and videos to a viral, gold-tinged feed.
         </p>
 
-        <button onClick={onGoogle} className="mt-6 w-full rounded-md border border-border bg-card px-4 py-3 text-sm hover:border-gold/40">
+        <button
+          onClick={onGoogle}
+          disabled={loading}
+          className="mt-6 w-full rounded-md border border-border bg-card px-4 py-3 text-sm hover:border-gold/40 disabled:opacity-50"
+        >
           Continue with Google
         </button>
 

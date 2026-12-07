@@ -1,7 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable";
 import { Wordmark } from "@/components/Logo";
 import { toast } from "sonner";
 
@@ -38,12 +37,12 @@ function LoginPage() {
 
   const onGoogle = async () => {
     setLoading(true);
-    const res = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: window.location.origin + "/",
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: `${window.location.origin}/` },
     });
     setLoading(false);
-    if (res?.error) toast.error(res.error.message ?? "Google sign-in failed");
-    else if (!res?.redirected) navigate({ to: "/" });
+    if (error) toast.error(error.message ?? "Google sign-in failed");
   };
 
   return (

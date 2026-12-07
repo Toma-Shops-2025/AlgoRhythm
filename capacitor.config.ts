@@ -19,8 +19,8 @@ const config: CapacitorConfig = {
       style: "DARK",
     },
     Keyboard: {
-      resize: "native",
-      resizeOnFullScreen: false,
+      resize: "body",
+      resizeOnFullScreen: true,
     },
   },
 };
