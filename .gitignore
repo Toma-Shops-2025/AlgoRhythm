@@ -19,6 +19,7 @@ node_modules
 dist
 dist-ssr
 .output
+.vercel
 .vinxi
 .tanstack/**
 .nitro
@@ -27,6 +28,9 @@ dist-ssr
 # Wrangler / Cloudflare
 .wrangler/
 .dev.vars
+
+# Netlify (legacy; app deploys on Vercel)
+.netlify
 
 # Editor directories and files
 .vscode/*

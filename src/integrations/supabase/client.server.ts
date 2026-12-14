@@ -11,7 +11,7 @@ function createSupabaseAdminClient() {
   url = url.replace(/\/rest\/v1$/, "");
 
   if (!url || !key) {
-    throw new Error("Missing Supabase Admin keys in Netlify Environment Variables.");
+    throw new Error("Missing Supabase Admin keys in Vercel environment variables.");
   }
 
   return createClient<Database>(url, key, {

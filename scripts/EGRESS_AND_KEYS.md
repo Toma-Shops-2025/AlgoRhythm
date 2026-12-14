@@ -1,11 +1,11 @@
 # AlgoRhythm — egress fixes & Supabase keys (copy/paste)
 
 Project: **AlgoRhythm-Production** (`tmpdjywsnwzivetqludd`)  
-Site: **https://myalgorhythm.online** (Netlify)
+Site: **https://myalgorhythm.online** (Vercel)
 
 ---
 
-## 1) Add `SUPABASE_SERVICE_ROLE_KEY` on Netlify (required for server features)
+## 1) Add `SUPABASE_SERVICE_ROLE_KEY` on Vercel (required for server features)
 
 The service role key is **secret** — never put it in the browser, GitHub, or a public file.
 
@@ -16,21 +16,18 @@ The service role key is **secret** — never put it in the browser, GitHub, or a
 3. Click **Reveal**, then **Copy**.  
    - It starts with `eyJ` and is a long JWT string.
 
-### Step B — Paste into Netlify
+### Step B — Paste into Vercel
 
-1. Open your AlgoRhythm site in Netlify → **Site configuration** → **Environment variables**.  
-2. Click **Add a variable** → **Add a single variable**.  
-3. Fill in:
+1. Open [Vercel → algorhythm → Settings → Environment Variables](https://vercel.com/toma-shops-2025/algorhythm/settings/environment-variables).  
+2. Add (or confirm) for **Production**, **Preview**, and **Development**:
 
-| Field | Value |
-|--------|--------|
-| **Key** | `SUPABASE_SERVICE_ROLE_KEY` |
-| **Value** | *(paste the key you copied — nothing else)* |
-| **Scopes** | All scopes (or at least **Functions** + **Builds**) |
+| Key | Value |
+|-----|--------|
+| `SUPABASE_SERVICE_ROLE_KEY` | *(paste the service_role key)* |
 
-4. **Save**, then **Trigger deploy** → **Deploy site** (so server functions pick up the new key).
+3. **Save**, then redeploy production so server functions pick up the key.
 
-### Also confirm these Netlify vars exist
+### Also confirm these Vercel vars exist
 
 | Key | Example / where to get it |
 |-----|---------------------------|
@@ -38,6 +35,9 @@ The service role key is **secret** — never put it in the browser, GitHub, or a
 | `SUPABASE_PUBLISHABLE_KEY` | Supabase → Settings → API → **anon** `public` key |
 | `VITE_SUPABASE_URL` | Same URL as above |
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | Same anon key as above |
+| `PUBLIC_APP_URL` | `https://myalgorhythm.online` |
+
+Copy any remaining secrets from your old Netlify site (Stripe, R2, webhooks, `GEMINI_API_KEY`, etc.) into the same Vercel project.
 
 ---
 
@@ -78,11 +78,11 @@ These changes cut repeat downloads; your two existing **~48 MB** videos are stil
 
 ## ViralSnap (separate project)
 
-If you also need the service role key for **ViralSnap**:
+ViralSnap is already on **Vercel** (`viralsnap.online`). If you need the service role key:
 
 - Supabase project: `ylfrcrigmazlptxnlzqm`  
 - Same steps: Settings → API → **service_role** → Reveal → copy  
-- Netlify (viralsnap.online): add `SUPABASE_SERVICE_ROLE_KEY` with that project’s key  
+- Vercel (**viralsnap** project): add `SUPABASE_SERVICE_ROLE_KEY` with that project’s key  
 
 Each Supabase project has its **own** service role key — do not mix them.
 
@@ -124,7 +124,7 @@ Bucket → **Settings** → **CORS policy** → paste:
 ]
 ```
 
-### Netlify env vars (both sites)
+### Vercel env vars (both sites)
 
 | Key | Value |
 |-----|--------|
@@ -134,7 +134,7 @@ Bucket → **Settings** → **CORS policy** → paste:
 | `R2_BUCKET` | `toma-media` |
 | `R2_PUBLIC_URL` | `https://pub-xxxxxxxx.r2.dev` (no trailing slash) |
 
-Redeploy both Netlify sites after saving.
+Redeploy after saving env vars.
 
 ### Migrate existing files off Supabase Storage
 
