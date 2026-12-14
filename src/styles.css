@@ -136,6 +136,11 @@
     overscroll-behavior-y: none;
   }
 
+  html[data-keyboard-open] [data-cookie-banner],
+  html[data-keyboard-open] [data-build-stamp] {
+    display: none;
+  }
+
   h1, h2, h3, h4 {
     font-family: var(--font-display);
     font-weight: 500;

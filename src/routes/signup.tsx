@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Wordmark } from "@/components/Logo";
+import { useKeyboardViewport } from "@/hooks/useKeyboardViewport";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/signup")({
@@ -30,6 +31,7 @@ function SignupPage() {
   const [copyrightConfirmed, setCopyrightConfirmed] = useState(false);
   const [marketingOptIn, setMarketingOptIn] = useState(false);
   const [loading, setLoading] = useState(false);
+  useKeyboardViewport();
 
   const onEmail = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -87,9 +89,9 @@ function SignupPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="fixed inset-x-0 top-0 z-30 overflow-y-auto bg-background text-foreground" style={{ height: "var(--vvh, 100dvh)" }}>
       <header className="px-5 pt-6"><Link to="/"><Wordmark /></Link></header>
-      <main className="mx-auto mt-10 max-w-sm px-6">
+      <main className="mx-auto mt-10 max-w-sm px-6 pb-8">
         <h1 className="text-3xl tracking-tight text-gradient-gold">Create your profile</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Start posting AI tracks and videos to a viral, gold-tinged feed.
@@ -108,11 +110,11 @@ function SignupPage() {
         </div>
 
         <form onSubmit={onEmail} className="space-y-3">
-          <input required placeholder="Display name" value={displayName} onChange={(e) => setDisplayName(e.target.value)}
+          <input name="name" autoComplete="name" required placeholder="Display name" value={displayName} onChange={(e) => setDisplayName(e.target.value)}
             className="w-full rounded-md border border-border bg-card px-4 py-3 text-sm outline-none focus:border-gold/50" />
-          <input type="email" required placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)}
+          <input type="email" name="email" autoComplete="email" required placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)}
             className="w-full rounded-md border border-border bg-card px-4 py-3 text-sm outline-none focus:border-gold/50" />
-          <input type="password" required minLength={8} placeholder="Password (8+ chars)" value={password} onChange={(e) => setPassword(e.target.value)}
+          <input type="password" name="password" autoComplete="new-password" required minLength={8} placeholder="Password (8+ chars)" value={password} onChange={(e) => setPassword(e.target.value)}
             className="w-full rounded-md border border-border bg-card px-4 py-3 text-sm outline-none focus:border-gold/50" />
           <input type="number" required min="1900" max={new Date().getFullYear()} placeholder="Birth year (e.g. 1995)" value={birthYear} onChange={(e) => setBirthYear(e.target.value)}
             className="w-full rounded-md border border-border bg-card px-4 py-3 text-sm outline-none focus:border-gold/50" />

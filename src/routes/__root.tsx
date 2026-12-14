@@ -116,7 +116,7 @@ function RootComponent() {
         <Outlet />
         <Toaster richColors theme="dark" position="top-center" />
         <CookieBanner />
-        <p className="fixed bottom-2 right-2 text-[8px] opacity-10 uppercase font-black z-[9999] pointer-events-none">
+        <p data-build-stamp className="fixed bottom-2 right-2 text-[8px] opacity-10 uppercase font-black z-[9999] pointer-events-none">
           Build v2.1.8-master
         </p>
       </div>
