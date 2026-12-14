@@ -91,7 +91,7 @@ function SignupPage() {
   return (
     <div
       data-auth-sheet
-      className="fixed inset-x-0 z-30 overflow-y-auto bg-background text-foreground"
+      className="fixed inset-x-0 z-30 flex flex-col overflow-y-auto bg-background text-foreground"
       style={{ top: "var(--vv-offset, 0px)", height: "var(--vvh, 100dvh)" }}
     >
       <header className="px-5 pt-6"><Link to="/"><Wordmark /></Link></header>
@@ -115,12 +115,12 @@ function SignupPage() {
           </div>
         </div>
 
-        <form onSubmit={onEmail} className="space-y-3">
-          <input name="name" autoComplete="name" required placeholder="Display name" value={displayName} onChange={(e) => setDisplayName(e.target.value)}
+        <form onSubmit={onEmail} autoComplete="off" className="space-y-3">
+          <input name="ar-name" autoComplete="off" readOnly required placeholder="Display name" value={displayName} onFocus={(e) => { e.currentTarget.readOnly = false; }} onChange={(e) => setDisplayName(e.target.value)}
             className="w-full rounded-md border border-border bg-card px-4 py-3 text-sm outline-none focus:border-gold/50" />
-          <input type="email" name="email" autoComplete="email" required placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)}
+          <input type="email" name="ar-email" autoComplete="off" readOnly required placeholder="Email" value={email} onFocus={(e) => { e.currentTarget.readOnly = false; }} onChange={(e) => setEmail(e.target.value)}
             className="w-full rounded-md border border-border bg-card px-4 py-3 text-sm outline-none focus:border-gold/50" />
-          <input type="password" name="password" autoComplete="new-password" required minLength={8} placeholder="Password (8+ chars)" value={password} onChange={(e) => setPassword(e.target.value)}
+          <input type="password" name="ar-password" autoComplete="off" readOnly required minLength={8} placeholder="Password (8+ chars)" value={password} onFocus={(e) => { e.currentTarget.readOnly = false; }} onChange={(e) => setPassword(e.target.value)}
             className="w-full rounded-md border border-border bg-card px-4 py-3 text-sm outline-none focus:border-gold/50" />
           <input type="number" required min="1900" max={new Date().getFullYear()} placeholder="Birth year (e.g. 1995)" value={birthYear} onChange={(e) => setBirthYear(e.target.value)}
             className="w-full rounded-md border border-border bg-card px-4 py-3 text-sm outline-none focus:border-gold/50" />

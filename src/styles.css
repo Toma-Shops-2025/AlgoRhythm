@@ -143,8 +143,12 @@
     display: none;
   }
 
+  html[data-keyboard-open] [data-auth-sheet] {
+    justify-content: flex-end;
+  }
+
   html[data-keyboard-open] [data-auth-sheet] main {
-    margin-top: 0.75rem;
+    margin-top: 0;
   }
 
   h1, h2, h3, h4 {
