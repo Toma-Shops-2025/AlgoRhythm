@@ -48,24 +48,30 @@ function LoginPage() {
   };
 
   return (
-    <div className="fixed inset-x-0 top-0 z-30 overflow-y-auto bg-background text-foreground" style={{ height: "var(--vvh, 100dvh)" }}>
+    <div
+      data-auth-sheet
+      className="fixed inset-x-0 z-30 overflow-y-auto bg-background text-foreground"
+      style={{ top: "var(--vv-offset, 0px)", height: "var(--vvh, 100dvh)" }}
+    >
       <header className="px-5 pt-6">
         <Link to="/"><Wordmark /></Link>
       </header>
       <main className="mx-auto mt-12 max-w-sm px-6 pb-8">
-        <h1 className="text-3xl tracking-tight text-gradient-gold">Sign in</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Welcome back to the feed.</p>
+        <div data-auth-intro>
+          <h1 className="text-3xl tracking-tight text-gradient-gold">Sign in</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Welcome back to the feed.</p>
 
-        <button
-          onClick={onGoogle}
-          disabled={loading}
-          className="mt-6 w-full rounded-md border border-border bg-card px-4 py-3 text-sm hover:border-gold/40 disabled:opacity-50"
-        >
-          Continue with Google
-        </button>
+          <button
+            onClick={onGoogle}
+            disabled={loading}
+            className="mt-6 w-full rounded-md border border-border bg-card px-4 py-3 text-sm hover:border-gold/40 disabled:opacity-50"
+          >
+            Continue with Google
+          </button>
 
-        <div className="my-5 flex items-center gap-3 text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
-          <div className="h-px flex-1 bg-border" /> or <div className="h-px flex-1 bg-border" />
+          <div className="my-5 flex items-center gap-3 text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
+            <div className="h-px flex-1 bg-border" /> or <div className="h-px flex-1 bg-border" />
+          </div>
         </div>
 
         <form onSubmit={onEmail} className="space-y-3">

@@ -137,8 +137,14 @@
   }
 
   html[data-keyboard-open] [data-cookie-banner],
-  html[data-keyboard-open] [data-build-stamp] {
+  html[data-keyboard-open] [data-build-stamp],
+  html[data-keyboard-open] [data-auth-sheet] header,
+  html[data-keyboard-open] [data-auth-intro] {
     display: none;
+  }
+
+  html[data-keyboard-open] [data-auth-sheet] main {
+    margin-top: 0.75rem;
   }
 
   h1, h2, h3, h4 {
