@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Wordmark } from "@/components/Logo";
+import { holdAuthField, useAuthViewport } from "@/hooks/useAuthViewport";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/signup")({
@@ -30,6 +31,7 @@ function SignupPage() {
   const [copyrightConfirmed, setCopyrightConfirmed] = useState(false);
   const [marketingOptIn, setMarketingOptIn] = useState(false);
   const [loading, setLoading] = useState(false);
+  useAuthViewport();
 
   const onEmail = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -87,36 +89,26 @@ function SignupPage() {
   };
 
   return (
-    <div className="min-h-dvh bg-background text-foreground">
-      <header className="px-5 pt-6"><Link to="/"><Wordmark /></Link></header>
-      <main className="mx-auto mt-10 max-w-sm px-6 pb-8">
-        <div>
-          <h1 className="text-3xl tracking-tight text-gradient-gold">Create your profile</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Start posting AI tracks and videos to a viral, gold-tinged feed.
-          </p>
+    <div
+      data-auth-sheet
+      className="fixed inset-x-0 z-30 overflow-y-auto overscroll-contain bg-background text-foreground"
+      style={{ top: 0, height: "100svh" }}
+    >
+      <main className="mx-auto max-w-sm px-6 pb-8 pt-5">
+        <Link to="/"><Wordmark /></Link>
+        <h1 className="mt-5 text-3xl tracking-tight text-gradient-gold">Create your profile</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Start posting AI tracks and videos to a viral, gold-tinged feed.
+        </p>
 
-          <button
-            onClick={onGoogle}
-            disabled={loading}
-            className="mt-6 w-full rounded-md border border-border bg-card px-4 py-3 text-sm hover:border-gold/40 disabled:opacity-50"
-          >
-            Continue with Google
-          </button>
-
-          <div className="my-5 flex items-center gap-3 text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
-            <div className="h-px flex-1 bg-border" /> or <div className="h-px flex-1 bg-border" />
-          </div>
-        </div>
-
-        <form onSubmit={onEmail} autoComplete="on" className="space-y-3">
-          <input name="name" autoComplete="name" required placeholder="Display name" value={displayName} onChange={(e) => setDisplayName(e.target.value)}
-            className="w-full scroll-mb-48 rounded-md border border-border bg-card px-4 py-3 text-sm outline-none focus:border-gold/50" />
-          <input type="email" name="email" autoComplete="email" required placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)}
-            className="w-full scroll-mb-48 rounded-md border border-border bg-card px-4 py-3 text-sm outline-none focus:border-gold/50" />
-          <input type="password" name="password" autoComplete="new-password" required minLength={8} placeholder="Password (8+ chars)" value={password} onChange={(e) => setPassword(e.target.value)}
-            className="w-full scroll-mb-48 rounded-md border border-border bg-card px-4 py-3 text-sm outline-none focus:border-gold/50" />
-          <input type="number" required min="1900" max={new Date().getFullYear()} placeholder="Birth year (e.g. 1995)" value={birthYear} onChange={(e) => setBirthYear(e.target.value)}
+        <form onSubmit={onEmail} autoComplete="on" className="mt-5 space-y-3">
+          <input name="name" autoComplete="name" required placeholder="Display name" value={displayName} onFocus={(e) => holdAuthField(e.currentTarget)} onChange={(e) => setDisplayName(e.target.value)}
+            className="w-full rounded-md border border-border bg-card px-4 py-3 text-sm outline-none focus:border-gold/50" />
+          <input type="email" name="email" autoComplete="email" required placeholder="Email" value={email} onFocus={(e) => holdAuthField(e.currentTarget)} onChange={(e) => setEmail(e.target.value)}
+            className="w-full rounded-md border border-border bg-card px-4 py-3 text-sm outline-none focus:border-gold/50" />
+          <input type="password" name="password" autoComplete="new-password" required minLength={8} placeholder="Password (8+ chars)" value={password} onFocus={(e) => holdAuthField(e.currentTarget)} onChange={(e) => setPassword(e.target.value)}
+            className="w-full rounded-md border border-border bg-card px-4 py-3 text-sm outline-none focus:border-gold/50" />
+          <input type="number" required min="1900" max={new Date().getFullYear()} placeholder="Birth year (e.g. 1995)" value={birthYear} onFocus={(e) => holdAuthField(e.currentTarget)} onChange={(e) => setBirthYear(e.target.value)}
             className="w-full rounded-md border border-border bg-card px-4 py-3 text-sm outline-none focus:border-gold/50" />
           <div className="space-y-2 rounded-md border border-gold/20 bg-card/30 p-3">
             <label className="flex items-start gap-2 text-xs text-muted-foreground">
@@ -149,6 +141,19 @@ function SignupPage() {
             Create account
           </button>
         </form>
+
+        <div className="my-5 flex items-center gap-3 text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
+          <div className="h-px flex-1 bg-border" /> or <div className="h-px flex-1 bg-border" />
+        </div>
+        <button
+          type="button"
+          onClick={onGoogle}
+          disabled={loading}
+          className="w-full rounded-md border border-border bg-card px-4 py-3 text-sm hover:border-gold/40 disabled:opacity-50"
+        >
+          Continue with Google
+        </button>
+
         <p className="mt-5 text-center text-xs text-muted-foreground">
           Have an account? <Link to="/login" className="text-gold">Sign in</Link>
         </p>
