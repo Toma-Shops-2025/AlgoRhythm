@@ -50,7 +50,7 @@ function LoginPage() {
   return (
     <div
       data-auth-sheet
-      className="fixed inset-x-0 z-30 overflow-y-auto bg-background text-foreground"
+      className="fixed inset-x-0 z-30 flex flex-col overflow-y-auto bg-background text-foreground"
       style={{ top: "var(--vv-offset, 0px)", height: "var(--vvh, 100dvh)" }}
     >
       <header className="px-5 pt-6">
@@ -74,10 +74,10 @@ function LoginPage() {
           </div>
         </div>
 
-        <form onSubmit={onEmail} className="space-y-3">
-          <input type="email" name="email" autoComplete="email" required placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)}
+        <form onSubmit={onEmail} autoComplete="off" className="space-y-3">
+          <input type="email" name="ar-email" autoComplete="off" readOnly required placeholder="Email" value={email} onFocus={(e) => { e.currentTarget.readOnly = false; }} onChange={(e) => setEmail(e.target.value)}
             className="w-full rounded-md border border-border bg-card px-4 py-3 text-sm outline-none focus:border-gold/50" />
-          <input type="password" name="password" autoComplete="current-password" required placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)}
+          <input type="password" name="ar-password" autoComplete="off" readOnly required placeholder="Password" value={password} onFocus={(e) => { e.currentTarget.readOnly = false; }} onChange={(e) => setPassword(e.target.value)}
             className="w-full rounded-md border border-border bg-card px-4 py-3 text-sm outline-none focus:border-gold/50" />
           <button disabled={loading} type="submit"
             className="w-full rounded-md bg-gradient-gold px-4 py-3 text-sm font-medium text-primary-foreground shadow-[0_0_24px_-6px_var(--gold)] disabled:opacity-50">
