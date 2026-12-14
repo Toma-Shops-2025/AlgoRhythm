@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Wordmark } from "@/components/Logo";
-import { focusAuthField, useAuthViewport } from "@/hooks/useAuthViewport";
+import { useAuthViewport } from "@/hooks/useAuthViewport";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/login")({
@@ -58,9 +58,9 @@ function LoginPage() {
         <p className="mt-1 text-sm text-muted-foreground">Welcome back to the feed.</p>
 
         <form onSubmit={onEmail} autoComplete="on" className="mt-5 space-y-3">
-          <input type="email" name="email" autoComplete="email" required placeholder="Email" value={email} onPointerDown={(e) => { e.preventDefault(); focusAuthField(e.currentTarget); }} onChange={(e) => setEmail(e.target.value)}
+          <input type="email" name="email" autoComplete="email" required placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)}
             className="w-full rounded-md border border-border bg-card px-4 py-3 text-sm outline-none focus:border-gold/50" />
-          <input type="password" name="password" autoComplete="current-password" required placeholder="Password" value={password} onPointerDown={(e) => { e.preventDefault(); focusAuthField(e.currentTarget); }} onChange={(e) => setPassword(e.target.value)}
+          <input type="password" name="password" autoComplete="current-password" required placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)}
             className="w-full rounded-md border border-border bg-card px-4 py-3 text-sm outline-none focus:border-gold/50" />
           <button disabled={loading} type="submit"
             className="w-full rounded-md bg-gradient-gold px-4 py-3 text-sm font-medium text-primary-foreground shadow-[0_0_24px_-6px_var(--gold)] disabled:opacity-50">
