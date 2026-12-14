@@ -136,21 +136,6 @@
     overscroll-behavior-y: none;
   }
 
-  html[data-keyboard-open] [data-cookie-banner],
-  html[data-keyboard-open] [data-build-stamp],
-  html[data-keyboard-open] [data-auth-sheet] header,
-  html[data-keyboard-open] [data-auth-intro] {
-    display: none;
-  }
-
-  html[data-keyboard-open] [data-auth-sheet] {
-    justify-content: flex-end;
-  }
-
-  html[data-keyboard-open] [data-auth-sheet] main {
-    margin-top: 0;
-  }
-
   h1, h2, h3, h4 {
     font-family: var(--font-display);
     font-weight: 500;

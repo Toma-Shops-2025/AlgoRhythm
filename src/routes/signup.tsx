@@ -2,7 +2,6 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Wordmark } from "@/components/Logo";
-import { useKeyboardViewport } from "@/hooks/useKeyboardViewport";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/signup")({
@@ -31,7 +30,6 @@ function SignupPage() {
   const [copyrightConfirmed, setCopyrightConfirmed] = useState(false);
   const [marketingOptIn, setMarketingOptIn] = useState(false);
   const [loading, setLoading] = useState(false);
-  useKeyboardViewport();
 
   const onEmail = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -89,14 +87,10 @@ function SignupPage() {
   };
 
   return (
-    <div
-      data-auth-sheet
-      className="fixed inset-x-0 z-30 flex flex-col overflow-y-auto bg-background text-foreground"
-      style={{ top: "var(--vv-offset, 0px)", height: "var(--vvh, 100dvh)" }}
-    >
+    <div className="min-h-dvh bg-background text-foreground">
       <header className="px-5 pt-6"><Link to="/"><Wordmark /></Link></header>
       <main className="mx-auto mt-10 max-w-sm px-6 pb-8">
-        <div data-auth-intro>
+        <div>
           <h1 className="text-3xl tracking-tight text-gradient-gold">Create your profile</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Start posting AI tracks and videos to a viral, gold-tinged feed.
@@ -115,13 +109,13 @@ function SignupPage() {
           </div>
         </div>
 
-        <form onSubmit={onEmail} autoComplete="off" className="space-y-3">
-          <input name="ar-name" autoComplete="off" readOnly required placeholder="Display name" value={displayName} onFocus={(e) => { e.currentTarget.readOnly = false; }} onChange={(e) => setDisplayName(e.target.value)}
-            className="w-full rounded-md border border-border bg-card px-4 py-3 text-sm outline-none focus:border-gold/50" />
-          <input type="email" name="ar-email" autoComplete="off" readOnly required placeholder="Email" value={email} onFocus={(e) => { e.currentTarget.readOnly = false; }} onChange={(e) => setEmail(e.target.value)}
-            className="w-full rounded-md border border-border bg-card px-4 py-3 text-sm outline-none focus:border-gold/50" />
-          <input type="password" name="ar-password" autoComplete="off" readOnly required minLength={8} placeholder="Password (8+ chars)" value={password} onFocus={(e) => { e.currentTarget.readOnly = false; }} onChange={(e) => setPassword(e.target.value)}
-            className="w-full rounded-md border border-border bg-card px-4 py-3 text-sm outline-none focus:border-gold/50" />
+        <form onSubmit={onEmail} autoComplete="on" className="space-y-3">
+          <input name="name" autoComplete="name" required placeholder="Display name" value={displayName} onChange={(e) => setDisplayName(e.target.value)}
+            className="w-full scroll-mb-48 rounded-md border border-border bg-card px-4 py-3 text-sm outline-none focus:border-gold/50" />
+          <input type="email" name="email" autoComplete="email" required placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)}
+            className="w-full scroll-mb-48 rounded-md border border-border bg-card px-4 py-3 text-sm outline-none focus:border-gold/50" />
+          <input type="password" name="password" autoComplete="new-password" required minLength={8} placeholder="Password (8+ chars)" value={password} onChange={(e) => setPassword(e.target.value)}
+            className="w-full scroll-mb-48 rounded-md border border-border bg-card px-4 py-3 text-sm outline-none focus:border-gold/50" />
           <input type="number" required min="1900" max={new Date().getFullYear()} placeholder="Birth year (e.g. 1995)" value={birthYear} onChange={(e) => setBirthYear(e.target.value)}
             className="w-full rounded-md border border-border bg-card px-4 py-3 text-sm outline-none focus:border-gold/50" />
           <div className="space-y-2 rounded-md border border-gold/20 bg-card/30 p-3">
