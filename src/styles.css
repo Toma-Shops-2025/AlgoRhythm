@@ -140,6 +140,10 @@
     display: none;
   }
 
+  html[data-auth-page] [data-auth-sheet] input {
+    scroll-margin-top: 6rem;
+  }
+
   /* 100vh on Samsung grows a grey band when the keyboard opens. */
   html[data-auth-page],
   html[data-auth-page] body,

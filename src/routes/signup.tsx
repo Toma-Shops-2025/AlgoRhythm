@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Wordmark } from "@/components/Logo";
-import { useAuthViewport } from "@/hooks/useAuthViewport";
+import { holdAuthField, useAuthViewport } from "@/hooks/useAuthViewport";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/signup")({
@@ -101,13 +101,13 @@ function SignupPage() {
         </p>
 
         <form onSubmit={onEmail} autoComplete="on" className="mt-5 space-y-3">
-          <input name="name" autoComplete="name" required placeholder="Display name" value={displayName} onChange={(e) => setDisplayName(e.target.value)}
+          <input name="name" autoComplete="name" required placeholder="Display name" value={displayName} onFocus={(e) => holdAuthField(e.currentTarget)} onChange={(e) => setDisplayName(e.target.value)}
             className="w-full rounded-md border border-border bg-card px-4 py-3 text-sm outline-none focus:border-gold/50" />
-          <input type="email" name="email" autoComplete="email" required placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)}
+          <input type="email" name="email" autoComplete="email" required placeholder="Email" value={email} onFocus={(e) => holdAuthField(e.currentTarget)} onChange={(e) => setEmail(e.target.value)}
             className="w-full rounded-md border border-border bg-card px-4 py-3 text-sm outline-none focus:border-gold/50" />
-          <input type="password" name="password" autoComplete="new-password" required minLength={8} placeholder="Password (8+ chars)" value={password} onChange={(e) => setPassword(e.target.value)}
+          <input type="password" name="password" autoComplete="new-password" required minLength={8} placeholder="Password (8+ chars)" value={password} onFocus={(e) => holdAuthField(e.currentTarget)} onChange={(e) => setPassword(e.target.value)}
             className="w-full rounded-md border border-border bg-card px-4 py-3 text-sm outline-none focus:border-gold/50" />
-          <input type="number" required min="1900" max={new Date().getFullYear()} placeholder="Birth year (e.g. 1995)" value={birthYear} onChange={(e) => setBirthYear(e.target.value)}
+          <input type="number" required min="1900" max={new Date().getFullYear()} placeholder="Birth year (e.g. 1995)" value={birthYear} onFocus={(e) => holdAuthField(e.currentTarget)} onChange={(e) => setBirthYear(e.target.value)}
             className="w-full rounded-md border border-border bg-card px-4 py-3 text-sm outline-none focus:border-gold/50" />
           <div className="space-y-2 rounded-md border border-gold/20 bg-card/30 p-3">
             <label className="flex items-start gap-2 text-xs text-muted-foreground">
