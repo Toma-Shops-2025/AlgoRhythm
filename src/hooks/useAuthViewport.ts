@@ -1,76 +1,79 @@
 import { useEffect } from "react";
 
-const OVERLAY_VIEWPORT =
-  "width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content";
+const PLAIN_VIEWPORT = "width=device-width, initial-scale=1, viewport-fit=cover";
 
 /**
- * Keep sign-in on the visible part of the screen while the keyboard is open.
- * Samsung resizes the page and pans it, which leaves a blank grey band where
- * the password field should be. Overlay the keyboard instead, and pin this
- * page to the real visual viewport.
+ * Samsung shrinks the page to a sliver when the keyboard opens, then paints
+ * its own grey panel where the email and password fields were. Freeze the
+ * page at the height it had before the keyboard, and do not follow that resize.
  */
 export function useAuthViewport() {
   useEffect(() => {
     const html = document.documentElement;
+    const body = document.body;
     html.dataset.authPage = "";
+
     const meta = document.querySelector('meta[name="viewport"]');
     const previousMeta = meta?.getAttribute("content");
-    meta?.setAttribute("content", OVERLAY_VIEWPORT);
+    meta?.setAttribute("content", PLAIN_VIEWPORT);
 
-    const place = () => {
-      const sheet = document.querySelector("[data-auth-sheet]");
-      const viewport = window.visualViewport;
-      if (!(sheet instanceof HTMLElement) || !viewport) return;
-      const keyboard = window.innerHeight - viewport.height - viewport.offsetTop;
-      const shrunk = keyboard > 80 || viewport.height < window.innerHeight * 0.85;
-      // A tiny reported height is the Samsung bug, not a real visible area.
-      // Keep the page at full size so the password field is not clipped away.
-      if (!shrunk || viewport.height < 280) {
-        sheet.style.top = "0px";
-        sheet.style.height = "100svh";
-        return;
-      }
-      sheet.style.top = `${Math.round(viewport.offsetTop)}px`;
-      sheet.style.height = `${Math.round(viewport.height)}px`;
+    const keyboard = (navigator as Navigator & { virtualKeyboard?: { overlaysContent: boolean } }).virtualKeyboard;
+    const previousOverlay = keyboard?.overlaysContent;
+    if (keyboard) keyboard.overlaysContent = true;
+
+    const lockedHeight = `${Math.round(window.innerHeight)}px`;
+    const previous = {
+      htmlOverflow: html.style.overflow,
+      bodyOverflow: body.style.overflow,
+      bodyPosition: body.style.position,
+      bodyTop: body.style.top,
+      bodyLeft: body.style.left,
+      bodyRight: body.style.right,
+      bodyWidth: body.style.width,
+      bodyHeight: body.style.height,
     };
 
-    const pinWindow = () => {
-      if (window.scrollY !== 0 || window.scrollX !== 0) window.scrollTo(0, 0);
-    };
+    html.style.overflow = "hidden";
+    body.style.overflow = "hidden";
+    body.style.position = "fixed";
+    body.style.top = "0";
+    body.style.left = "0";
+    body.style.right = "0";
+    body.style.width = "100%";
+    body.style.height = lockedHeight;
 
-    place();
-    pinWindow();
-    window.visualViewport?.addEventListener("resize", place);
-    window.visualViewport?.addEventListener("scroll", place);
-    window.addEventListener("scroll", pinWindow, { passive: true });
-    window.addEventListener("orientationchange", place);
+    const sheet = document.querySelector("[data-auth-sheet]");
+    if (sheet instanceof HTMLElement) {
+      sheet.style.height = lockedHeight;
+      sheet.style.maxHeight = lockedHeight;
+    }
+
+    const pin = () => {
+      if (window.scrollX !== 0 || window.scrollY !== 0) window.scrollTo(0, 0);
+    };
+    pin();
+    window.addEventListener("scroll", pin, { passive: true });
+    window.visualViewport?.addEventListener("scroll", pin);
 
     return () => {
       delete html.dataset.authPage;
       if (previousMeta) meta?.setAttribute("content", previousMeta);
-      window.visualViewport?.removeEventListener("resize", place);
-      window.visualViewport?.removeEventListener("scroll", place);
-      window.removeEventListener("scroll", pinWindow);
-      window.removeEventListener("orientationchange", place);
+      if (keyboard && previousOverlay !== undefined) keyboard.overlaysContent = previousOverlay;
+      html.style.overflow = previous.htmlOverflow;
+      body.style.overflow = previous.bodyOverflow;
+      body.style.position = previous.bodyPosition;
+      body.style.top = previous.bodyTop;
+      body.style.left = previous.bodyLeft;
+      body.style.right = previous.bodyRight;
+      body.style.width = previous.bodyWidth;
+      body.style.height = previous.bodyHeight;
+      window.removeEventListener("scroll", pin);
+      window.visualViewport?.removeEventListener("scroll", pin);
     };
   }, []);
 }
 
-/** Keep the focused box, and the fields under it, inside the visible sheet. */
-export function holdAuthField(field: HTMLInputElement) {
-  const sheet = field.closest("[data-auth-sheet]");
-  if (!(sheet instanceof HTMLElement)) return;
-  const align = () => {
-    const sheetRect = sheet.getBoundingClientRect();
-    const fieldRect = field.getBoundingClientRect();
-    const roomBelow = 132;
-    const covered = fieldRect.bottom + roomBelow - (sheetRect.top + sheet.clientHeight);
-    if (covered > 0) sheet.scrollTop += covered;
-    const overflowTop = sheetRect.top - fieldRect.top;
-    if (overflowTop > 0) sheet.scrollTop -= overflowTop + 8;
-  };
-  align();
-  requestAnimationFrame(align);
-  window.setTimeout(align, 80);
-  window.setTimeout(align, 320);
+/** Focus a field without letting the browser pan it into the grey band. */
+export function focusAuthField(field: HTMLInputElement) {
+  field.focus({ preventScroll: true });
 }
